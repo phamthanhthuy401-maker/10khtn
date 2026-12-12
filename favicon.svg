@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#8E1B24"/><path d="M32 46 C26 41.5 18 40.5 11 41.5 V20 C18 19 26 20 32 24.5 C38 20 46 19 53 20 V41.5 C46 40.5 38 41.5 32 46 Z" fill="#F7E3B0"/><path d="M32 24.5 V46" stroke="#8E1B24" stroke-width="1.8"/><path d="M32 9 C36 13 37.5 16.5 32 21 C26.5 16.5 28 13 32 9 Z" fill="#F2B544"/><path d="M17 28 H27 M17 33 H27 M37 28 H47 M37 33 H47" stroke="#C99A3A" stroke-width="1.6" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g1w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8283E"/><stop offset="1" stop-color="#701B2B"/></linearGradient>
+<linearGradient id="g1f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D98A"/><stop offset="1" stop-color="#C79A26"/></linearGradient></defs>
+<rect x="2" y="2" width="60" height="60" rx="16" fill="url(#g1w)"/>
+<path d="M32 47 C26 42.5 18.5 41.5 11 42.5 V21 C18.5 20 26 21 32 25.5 C38 21 45.5 20 53 21 V42.5 C45.5 41.5 38 42.5 32 47 Z" fill="#FFF8EC"/>
+<path d="M32 25.5 V47" stroke="#701B2B" stroke-width="1.6"/>
+<path d="M16.5 29 H27 M16.5 34 H25 M37 29 H47.5 M39 34 H47.5" stroke="#174A7E" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M32 8.5 C36.5 12.5 38 16.5 32 22 C26 16.5 27.5 12.5 32 8.5 Z" fill="url(#g1f)"/></svg>
