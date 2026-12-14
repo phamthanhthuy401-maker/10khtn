@@ -72,6 +72,7 @@
             <input type="text" id="candidateId" required placeholder="Ví dụ: 0123456789xx" class="w-full px-3 py-2 border rounded focus:ring-2 focus:ring-brandBlue outline-none text-sm">
           </div>
         </div>
+        <p id="hubFillNote" class="hidden mt-3 text-xs text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Đã tự điền từ tài khoản của bạn trên huybaohiem.com</p>
       </div>
 
       <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-5 overflow-hidden">
@@ -338,6 +339,7 @@
         await db.collection("submissions").add(data);
         showToast('Nộp danh sách 10 KH thành công!', 'success');
         document.getElementById('leadForm').reset();
+        applyHubCandidate();
       } catch (error) {
         showToast('Lỗi gửi dữ liệu, vui lòng kiểm tra lại quyền truy cập.', 'error');
       } finally {
@@ -561,6 +563,59 @@
     function cleanFileName(str) { return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '_'); }
     function triggerDownload(blob, filename) { const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = filename; document.body.appendChild(link); link.click(); document.body.removeChild(link); }
     function showToast(msg, type) { const t = document.getElementById('toast'); t.className = `fixed top-16 right-5 z-50 transform transition-all duration-300 translate-y-0 opacity-100 bg-white border-l-4 shadow-xl rounded p-4 max-w-sm ${type === 'error' ? 'border-red-500 text-red-700' : 'border-emerald-500 text-emerald-700'}`; t.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-check'} mr-2"></i> ${msg}`; setTimeout(() => { t.classList.add('translate-y-[-150%]', 'opacity-0'); }, 3000); }
+  </script>
+  <script>
+    // =========================================================================
+    // TỰ ĐIỀN HỌ TÊN + CCCD KHI MỞ TRONG TRANG CHÍNH huybaohiem.com
+    // Trang chính gửi postMessage AUTO_LOGIN_HUB (fullName, cccd) vào iframe.
+    // Chỉ nhận tin từ https://huybaohiem.com hoặc https://*.huybaohiem.com.
+    // =========================================================================
+    let hubCandidate = null;
+
+    function isTrustedHubOrigin(origin) {
+      try {
+        const u = new URL(origin);
+        const host = u.hostname.toLowerCase();
+        return u.protocol === 'https:' && (host === 'huybaohiem.com' || host.endsWith('.huybaohiem.com'));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function fillLocked(input, value) {
+      if (!input || !value) return false;
+      input.value = value;
+      input.readOnly = true;
+      input.classList.add('bg-slate-100', 'cursor-not-allowed');
+      input.title = 'Lấy tự động từ tài khoản huybaohiem.com';
+      return true;
+    }
+
+    function applyHubCandidate() {
+      if (!hubCandidate) return;
+      const a = fillLocked(document.getElementById('candidateName'), hubCandidate.name);
+      const b = fillLocked(document.getElementById('candidateId'), hubCandidate.id);
+      if (a || b) document.getElementById('hubFillNote').classList.remove('hidden');
+    }
+
+    window.addEventListener('message', function (event) {
+      if (event.source !== window.parent || !isTrustedHubOrigin(event.origin)) return;
+      const d = event.data;
+      if (!d || typeof d !== 'object' || d.type !== 'AUTO_LOGIN_HUB') return;
+      // Tài khoản quản trị (cccd 123) không phải ứng viên: không tự điền.
+      if (d.isAdmin || d.role === 'admin' || d.role === 'trainer') return;
+      const u = (d.user && typeof d.user === 'object') ? d.user : {};
+      const name = String(d.fullName || d.name || u.fullName || '').trim().slice(0, 100);
+      const id = String(d.cccd || d.idNumber || u.cccd || '').trim().slice(0, 20);
+      if (!name && !id) return;
+      hubCandidate = { name: name, id: id };
+      applyHubCandidate();
+    });
+
+    // Báo cho trang chính biết trang đã sẵn sàng để nó gửi thông tin.
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ type: 'SUB_APP_READY', app: '10khtn' }, '*'); } catch (e) {}
+    }
   </script>
 </body>
 </html>
